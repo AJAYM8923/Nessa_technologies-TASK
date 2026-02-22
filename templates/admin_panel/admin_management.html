@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Management{% endblock %}
+{% block page_title %}Admin Management{% endblock %}
+
+{% block content %}
+<div class="card card-premium">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h5 class="fw-bold m-0">Administrators</h5>
+        <a href="{% url 'user_create' %}?role=ADMIN" class="btn btn-danger">
+            <i class="bi bi-shield-plus me-2"></i> Create Admin
+        </a>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="bg-light">
+                <tr>
+                    <th>USERNAME</th>
+                    <th>EMAIL</th>
+                    <th>MANAGED USERS</th>
+                    <th>DATE JOINED</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for admin_obj in admins_list %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ admin_obj.username }}</div>
+                    </td>
+                    <td>{{ admin_obj.email|default:"-" }}</td>
+                    <td>
+                        <span class="badge bg-secondary px-2 py-1">
+                            {{ admin_obj.managed_users.count }} Users
+                        </span>
+                    </td>
+                    <td>{{ admin_obj.date_joined|date:"M d, Y" }}</td>
+                    <td class="text-end">
+                        <a href="{% url 'user_update' admin_obj.pk %}" class="btn btn-sm btn-outline-primary me-2">
+                            <i class="bi bi-pencil-square"></i>
+                        </a>
+                        <a href="{% url 'user_delete' admin_obj.pk %}" class="btn btn-sm btn-outline-danger">
+                            <i class="bi bi-trash"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center py-4">No administrators found.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

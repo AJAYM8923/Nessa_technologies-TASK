@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+
+{% block title %}Completion Reports{% endblock %}
+{% block page_title %}Completion Reports{% endblock %}
+
+{% block content %}
+<!-- Template verified: Version 1.1 -->
+<div class="card card-premium">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead class="bg-light">
+                <tr>
+                    <th>TASK</th>
+                    <th>COMPLETED BY</th>
+                    <th>WORKED HOURS</th>
+                    <th class="text-end">ACTIONS</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in reports_list %}
+                <tr>
+                    <td>
+                        <div class="fw-bold">{{ task.title }}</div>
+                    </td>
+                    <td>{{ task.assigned_to.username }}</td>
+                    <td><span class="badge bg-info-subtle text-info px-3 py-2 fs-6">{{ task.worked_hours }} hrs</span>
+                    </td>
+                    <td class="text-end">
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                            data-bs-target="#reportModal{{ task.id }}">
+                            Read Full Report
+                        </button>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="4" class="text-center py-5">No completion reports available yet.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Definitions -->
+{% for task in reports_list %}
+<div class="modal fade" id="reportModal{{ task.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 rounded-4 shadow">
+            <div class="modal-header border-0 pb-0">
+                <h5 class="modal-title fw-bold">Report for: {{ task.title }}</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="mb-4">
+                    <label class="text-muted small fw-bold text-uppercase letter-spacing-1">Task Description</label>
+                    <div class="p-3 bg-light rounded-3 mt-1 small">
+                        {{ task.description|default:"No description" }}
+                    </div>
+                </div>
+                <div class="row mb-4">
+                    <div class="col-6">
+                        <label class="text-muted small fw-bold text-uppercase letter-spacing-1">Completed By</label>
+                        <div class="fw-bold">{{ task.assigned_to.username }}</div>
+                    </div>
+                    <div class="col-6">
+                        <label class="text-muted small fw-bold text-uppercase letter-spacing-1">Worked Hours</label>
+                        <div class="fw-bold">{{ task.worked_hours }} hours</div>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-muted small fw-bold text-uppercase letter-spacing-1">Report Content</label>
+                    <div class="p-3 border rounded-3 mt-1"
+                        style="background-color: #fbfcfe; min-height: 100px; white-space: pre-wrap;">
+                        {% filter linebreaksbr %}
+                        {{ task.completion_report }}
+                        {% endfilter %}
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-secondary px-4 rounded-pill" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+{% endfor %}
+{% endblock %}

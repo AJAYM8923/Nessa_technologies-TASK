@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard Overview{% endblock %}
+
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card card-premium bg-primary text-white">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="opacity-75">Total Tasks</div>
+                    <h2 class="fw-bold m-0">{{ tasks_count }}</h2>
+                </div>
+                <i class="bi bi-card-checklist fs-1 opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-premium bg-white">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="text-muted">Managed Users</div>
+                    <h2 class="fw-bold m-0 text-primary">{{ users_count }}</h2>
+                </div>
+                <i class="bi bi-people fs-1 text-primary opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    {% if user.role == 'SUPER_ADMIN' or user.is_superuser %}
+    <div class="col-md-4">
+        <div class="card card-premium bg-white">
+            <div class="d-flex justify-content-between">
+                <div>
+                    <div class="text-muted">Total Admins</div>
+                    <h2 class="fw-bold m-0 text-danger">{{ admins_count }}</h2>
+                </div>
+                <i class="bi bi-shield-lock-fill fs-1 text-danger opacity-50"></i>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card card-premium">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0">Recent Tasks</h5>
+                <a href="{% url 'task_management' %}" class="btn btn-sm btn-outline-primary">View All</a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-borderless align-middle">
+                    <thead class="text-muted small">
+                        <tr>
+                            <th>TITLE</th>
+                            <th>ASSIGNED TO</th>
+                            <th>STATUS</th>
+                            <th>DUE DATE</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for task in recent_tasks %}
+                        <tr class="border-top">
+                            <td class="fw-semibold">{{ task.title }}</td>
+                            <td>{{ task.assigned_to.username }}</td>
+                            <td>
+                                <span class="status-badge status-{{ task.status|lower|slugify }}">
+                                    {{ task.get_status_display }}
+                                </span>
+                            </td>
+                            <td>{{ task.due_date|date:"M d, Y" }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center py-4">No tasks found.</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card card-premium h-100">
+            <h5 class="fw-bold mb-4">Quick Actions</h5>
+            <div class="d-grid gap-3">
+                <a href="{% url 'task_create' %}" class="btn btn-primary text-start p-3">
+                    <i class="bi bi-plus-circle-fill me-2"></i> Create New Task
+                </a>
+                {% if user.role == 'SUPER_ADMIN' or user.is_superuser %}
+                <a href="{% url 'user_management' %}" class="btn btn-outline-primary text-start p-3">
+                    <i class="bi bi-person-plus-fill me-2"></i> Manage Users
+                </a>
+                <a href="{% url 'admin_management' %}" class="btn btn-outline-danger text-start p-3">
+                    <i class="bi bi-shield-lock-fill me-2"></i> Manage Admins
+                </a>
+                {% endif %}
+                <a href="{% url 'report_list' %}" class="btn btn-outline-primary text-start p-3">
+                    <i class="bi bi-journal-check me-2"></i> Review Reports
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
